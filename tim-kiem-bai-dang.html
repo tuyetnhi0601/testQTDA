@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm kiếm - DUE Lost &amp; Found</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --brand-purple: #8b5cf6;
+            --brand-purple-hover: #7c3aed;
+            --primary: #7c3aed;
+            --primary-light: #f5f3ff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-color: #e2e8f0;
+            --footer-bg: #111827;
+            --badge-red-bg: #fee2e2;
+            --badge-red-text: #ef4444;
+            --badge-green-bg: #dcfce7;
+            --badge-green-text: #16a34a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* NAVBAR — đồng bộ danh-sach-bai-dang / dang-bai-* */
+        .navbar {
+            background-color: var(--footer-bg);
+            color: white;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo-area { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .logo-box {
+            background: var(--primary);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .logo-text b { display: block; font-size: 1.1rem; line-height: 1.2; }
+        .logo-text span { display: block; font-size: 0.6rem; color: #94a3b8; font-weight: 700; letter-spacing: 0.05em; }
+        .nav-right { display: flex; align-items: center; gap: 25px; }
+        .nav-link {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        .nav-link:hover { color: #fff; }
+        .nav-link.active { background: var(--primary); color: #fff; font-weight: 700; text-decoration: none; }
+        .btn-post-nav {
+            background: transparent;
+            color: #cbd5e1;
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-post-nav:hover { background: rgba(124,58,237,0.12); color: #fff; }
+        .btn-post-nav.nav-active { background: var(--primary); color: #fff; box-shadow: none; font-weight: 700; }
+        .btn-post-nav.nav-active:hover { background: #6d28d9; color: #fff; }
+
+        .user-section { display: flex; align-items: center; gap: 12px; border-left: 1px solid #334155; padding-left: 20px; }
+        .notif-btn { position: relative; cursor: pointer; color: #ffffff; display: flex; align-items: center; }
+        .notif-btn svg { color: #ffffff !important; stroke: #ffffff !important; }
+        .notif-badge { position: absolute; top: -5px; right: -5px; background: var(--primary); color: white; font-size: 0.6rem; padding: 2px 5px; border-radius: 10px; font-weight: 800; border: 2px solid var(--footer-bg); }
+        .user-greet { font-size: 0.85rem; color: #cbd5e1; font-weight: 500; }
+        .avatar-m { width: 34px; height: 34px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: white; cursor: pointer; }
+        .chevron-icon { color: #94a3b8; cursor: pointer; }
+
+        /* MAIN */
+        main { width: 100%; max-width: 1200px; margin: 40px auto 60px; padding: 0 20px; }
+        .result-count-below {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin: 0 0 20px;
+            min-height: 1.4em;
+        }
+
+        /* Tiêu đề khu vực kết quả + tab lọc nhanh (như mockup) */
+        .list-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 8px 0 20px;
+        }
+        .list-section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 6px;
+            line-height: 1.25;
+        }
+        .list-section-sub {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin: 0;
+            font-weight: 400;
+        }
+        .list-section-header .tabs-container {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 50px;
+            gap: 4px;
+        }
+        .list-section-header .tab {
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.2s;
+            user-select: none;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+        }
+        .list-section-header .tab:hover { color: var(--text-main); }
+        .list-section-header .tab.active {
+            background: #fff;
+            color: var(--text-main);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        @media (max-width: 640px) {
+            .list-section-header { flex-direction: column; align-items: flex-start; }
+        }
+
+        /* FILTER — khung trong ảnh mẫu */
+        .filter-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        }
+        .search-card-heading-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+        .search-card-heading {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.3;
+            flex: 1 1 200px;
+        }
+        .btn-campus-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-campus-map:hover {
+            background: #ede9fe;
+            border-color: #c4b5fd;
+        }
+        .btn-campus-map svg { flex-shrink: 0; }
+
+        /* Modal bản đồ khuôn viên */
+        body.campus-map-open { overflow: hidden; }
+        .campus-map-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+        }
+        .campus-map-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .campus-map-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            cursor: pointer;
+        }
+        .campus-map-dialog {
+            position: relative;
+            z-index: 1;
+            width: min(960px, 100%);
+            max-height: min(92vh, 900px);
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .campus-map-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .campus-map-toolbar h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .campus-map-close {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: #f1f5f9;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.15s;
+        }
+        .campus-map-close:hover { background: #e2e8f0; color: var(--text-main); }
+        .campus-map-body {
+            padding: 12px 16px 8px;
+            overflow: auto;
+            flex: 1;
+            min-height: 0;
+            background: #0f172a;
+        }
+        .campus-map-body img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+        }
+        .campus-map-hint {
+            margin: 0;
+            padding: 12px 20px 18px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            border-top: 1px solid var(--border);
+        }
+        .filter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 18px; }
+        .filter-grid:last-child { margin-bottom: 0; }
+        .filter-group { display: flex; flex-direction: column; gap: 8px; }
+        .filter-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .input-wrapper { position: relative; display: flex; align-items: center; height: 42px; }
+        .filter-control {
+            width: 100%;
+            height: 100%;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            font-family: inherit;
+            color: var(--text-main);
+            background: white;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+        /* Chrome/Edge: phần hiển thị ngày trong type=date hay dùng font monospace */
+        .filter-control[type="date"]::-webkit-datetime-edit,
+        .filter-control[type="date"]::-webkit-datetime-edit-fields-wrapper,
+        .filter-control[type="date"]::-webkit-datetime-edit-text,
+        .filter-control[type="date"]::-webkit-datetime-edit-month-field,
+        .filter-control[type="date"]::-webkit-datetime-edit-day-field,
+        .filter-control[type="date"]::-webkit-datetime-edit-year-field {
+            font-family: inherit;
+        }
+        .filter-control:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+        .filter-icon { position: absolute; right: 14px; pointer-events: none; color: var(--text-muted); }
+
+        /* Multi-select chip */
+        .mau-sac-multi-wrap { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; }
+        .mau-sac-trigger {
+            height: 42px;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 400;
+            font-family: inherit;
+        }
+        .mau-sac-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 52px;
+            z-index: 20;
+            display: none;
+        }
+        .mau-sac-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+        .mau-sac-chip {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            font-weight: 400;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.15s;
+        }
+        .mau-sac-chip:hover { background: #f1f5f9; }
+        .mau-sac-chip.selected {
+            background: var(--brand-purple);
+            border-color: var(--brand-purple);
+            color: #fff;
+        }
+        .filter-error { font-size: 0.85rem; font-weight: 700; color: #ef4444; margin-top: 6px; }
+
+        .filter-actions-new { display: flex; flex-direction: column; justify-content: flex-end; }
+        .btn-group-right { display: flex; gap: 12px; align-items: center; height: 42px; width: 100%; }
+        .btn-search {
+            background: var(--brand-purple);
+            color: #fff;
+            border: none;
+            height: 100%;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+        .btn-search:hover { background: var(--brand-purple-hover); }
+        .btn-reset {
+            width: 42px;
+            height: 100%;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .btn-reset:hover { background: #f1f5f9; color: var(--text-main); }
+
+        /* Results */
+        #list-status { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; display: none; }
+
+        #post-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .post-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            min-height: 360px;
+        }
+        .post-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+        .card-img-box {
+            background: #e2e8f0;
+            height: 200px;
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .card-img-box img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; z-index: 0; }
+        .card-img-text--loai-do {
+            font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+            font-weight: 700;
+            color: #94a3b8;
+            letter-spacing: 0;
+            line-height: 1.35;
+            text-align: center;
+            padding: 0 14px;
+            max-width: 100%;
+            position: relative;
+            z-index: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+        .badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .badge-lost { background: var(--badge-red-bg); color: var(--badge-red-text); }
+        .badge-found { background: var(--badge-green-bg); color: var(--badge-green-text); }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 56px;
+        }
+        .card-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; flex-grow: 1; }
+        .meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+        .meta-item svg { color: #94a3b8; flex-shrink: 0; }
+        .btn-card {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+            font-family: inherit;
+            border: none;
+        }
+        .btn-outline { background: white; border: 1px solid var(--border); color: var(--brand-purple); }
+        .btn-outline:hover { background: #f8fafc; }
+        .btn-solid { background: var(--brand-purple); color: white; }
+        .btn-solid:hover { background: var(--brand-purple-hover); }
+
+        /* Pagination */
+        .pagination { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+        .page-item {
+            min-width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: white;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            user-select: none;
+        }
+        .page-item:hover:not(.dots):not(.active):not(.disabled) { background: #f1f5f9; }
+        .page-item.active { background: var(--brand-purple); color: white; border-color: var(--brand-purple); }
+        .page-item.dots { border: none; background: transparent; cursor: default; }
+        .page-item.disabled { opacity: 0.4; pointer-events: none; }
+
+        /* FOOTER — đồng bộ danh-sach-bai-dang */
+        .footer { background-color: var(--footer-bg); color: #94a3b8; padding: 60px 0 30px; margin-top: 60px; }
+        .footer-grid { max-width: 1200px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; }
+        .footer-brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .footer-brand-row .logo-box { font-size: 0.85rem; padding: 6px 10px; }
+        .footer-brand-row b { color: #fff; font-size: 1.1rem; }
+        .footer-col h4 { color: #fff; font-size: 0.95rem; font-weight: 700; margin-bottom: 18px; }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 12px; font-size: 0.85rem; }
+        .footer-links a, .footer-links span { color: #94a3b8; text-decoration: none; transition: 0.2s; }
+        .footer-links a:hover { color: white; }
+        .footer-bottom { border-top: 1px solid #1e293b; text-align: center; font-size: 0.85rem; max-width: 1200px; margin: 40px auto 0; padding: 30px 40px; }
+
+        @media (max-width: 1024px) { #post-list { grid-template-columns: repeat(2, 1fr); } .filter-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) {
+            #post-list { grid-template-columns: 1fr; }
+            .filter-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ── NAVBAR — giống danh sách / đăng bài; chỉ Khám phá có viền nền tím -- -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo-area">
+                <div class="logo-box">L&amp;F</div>
+                <div class="logo-text"><b>DUE</b><span>LOST &amp; FOUND SYSTEM</span></div>
+            </div>
+            <div class="nav-right">
+                <a href="tim-kiem-bai-dang.html?entry=explore" class="nav-link active">Khám phá</a>
+                <a href="danh-sach-bai-dang.html" class="nav-link">Danh sách bài đăng</a>
+                <a href="dang-bai-mat.html" class="btn-post-nav">Đăng tin</a>
+                <div class="user-section">
+                    <div class="notif-btn">
+                        <i data-lucide="bell" size="20" color="#ffffff"></i>
+                        <span class="notif-badge">3</span>
+                    </div>
+                    <span class="user-greet">Chào, Minh Anh</span>
+                    <div class="avatar-m">M</div>
+                    <i data-lucide="chevron-down" size="16" class="chevron-icon"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="filter-card" id="filterCard">
+            <div class="search-card-heading-row">
+                <h2 class="search-card-heading">Bạn đang tìm kiếm thứ gì?</h2>
+                <button type="button" class="btn-campus-map" id="btnCampusMap" aria-haspopup="dialog" aria-controls="campusMapModal" title="Xem bản đồ khuôn viên trường">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                        <line x1="8" y1="2" x2="8" y2="18"></line>
+                        <line x1="16" y1="6" x2="16" y2="22"></line>
+                    </svg>
+                    Bản đồ trường
+                </button>
+            </div>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Loại bài đăng</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-loai-bai">
+                            <option value="all">Tất cả</option>
+                            <option value="mat">Đồ mất</option>
+                            <option value="nhat">Đồ nhặt</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Nhóm đồ</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-nhom-do" data-all-label="Tất cả nhóm đồ">
+                            <option value="">Tất cả nhóm đồ</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Loại đồ</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-loai-do" disabled data-all-label="Tất cả loại đồ">
+                            <option value="">Tất cả loại đồ</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Từ ngày</label>
+                    <div class="input-wrapper">
+                        <input type="date" class="filter-control" id="filter-tu-ngay" placeholder="mm/dd/yy" title="mm/dd/yy">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Đến ngày</label>
+                    <div class="input-wrapper">
+                        <input type="date" class="filter-control" id="filter-den-ngay" placeholder="mm/dd/yy" title="mm/dd/yy">
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-grid" style="margin-bottom:0;">
+                <div class="filter-group">
+                    <label class="filter-label">Loại khu vực</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-loai-khu-vuc">
+                            <option value="">Mọi nơi trong trường</option>
+                            <option value="Khuôn viên">Khuôn viên</option>
+                            <option value="Ký túc xá">Ký túc xá</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Khu/Dãy/Tòa</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-khu-day-toa" disabled>
+                            <option value="">Tất cả</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Địa điểm</label>
+                    <div class="input-wrapper">
+                        <select class="filter-control" id="filter-dia-diem" disabled>
+                            <option value="">Tất cả</option>
+                        </select>
+                        <svg class="filter-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"></path></svg>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Màu sắc</label>
+                    <div class="mau-sac-multi-wrap">
+                        <button type="button" class="mau-sac-trigger" id="filter-mau-sac-trigger" data-empty-label="Tất cả màu">
+                            <span id="filter-mau-sac-trigger-text">Tất cả màu</span>
+                            <svg class="mau-sac-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+
+                        <div class="mau-sac-panel" id="filter-mau-sac-panel">
+                            <div class="mau-sac-chips" id="filter-mau-sac-chips"></div>
+                        </div>
+
+                        <div id="mau-sac-error" class="filter-error" style="display:none;">Vui lòng chọn ít nhất một màu sắc</div>
+
+                        <select class="filter-control" id="filter-mau-sac" multiple size="5" style="display:none">
+                            <option>Đỏ</option><option>Cam</option><option>Vàng</option>
+                            <option>Xanh lá</option><option>Xanh dương</option><option>Tím</option>
+                            <option>Hồng</option><option>Đen</option><option>Trắng</option>
+                            <option>Xám</option><option>Nâu</option><option>Bạc</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group filter-actions-new">
+                    <label class="filter-label" style="visibility:hidden;">Hành động</label>
+                    <div class="btn-group-right">
+                        <button class="btn-search" id="btnSearch" type="button">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            Tìm kiếm
+                        </button>
+                        <button class="btn-reset" id="btnReset" type="button" title="Đặt lại bộ lọc">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                                <path d="M21 3v5h-5"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="list-section-header">
+            <div>
+                <h2 class="list-section-title">Tin đăng mới nhất</h2>
+                <p id="list-updated-at" class="list-section-sub">Cập nhật lúc —</p>
+            </div>
+            <div class="tabs-container" id="quickFilterTabs" role="tablist" aria-label="Lọc nhanh loại bài">
+                <button type="button" class="tab active" data-tab="all" role="tab" aria-selected="true">TẤT CẢ</button>
+                <button type="button" class="tab" data-tab="mat" role="tab" aria-selected="false">ĐỒ MẤT</button>
+                <button type="button" class="tab" data-tab="nhat" role="tab" aria-selected="false">ĐỒ NHẶT</button>
+            </div>
+        </div>
+
+        <p id="result-count" class="result-count-below">Đang tải...</p>
+        <div id="list-status"></div>
+        <div id="post-list" class="cards-grid"></div>
+        <div class="pagination" id="pagination"></div>
+    </main>
+
+    <!-- Bản đồ khuôn viên — tham khảo khi chọn bộ lọc địa điểm -->
+    <div class="campus-map-modal" id="campusMapModal" role="dialog" aria-modal="true" aria-labelledby="campusMapTitle" hidden>
+        <div class="campus-map-backdrop" id="campusMapBackdrop" tabindex="-1"></div>
+        <div class="campus-map-dialog">
+            <div class="campus-map-toolbar">
+                <h3 id="campusMapTitle">Bản đồ khuôn viên DUE</h3>
+                <button type="button" class="campus-map-close" id="campusMapClose" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="campus-map-body">
+                <img src="../assets/images/due-campus-map.png" alt="Bản đồ khuôn viên Trường Đại học Kinh tế - Đại học Đà Nẵng (DUE)" width="1200" height="800" loading="lazy" decoding="async" />
+            </div>
+            <p class="campus-map-hint">Xem vị trí các khu (A, C, D…), bãi đỗ xe, thư viện… để chọn <strong>Loại khu vực</strong>, <strong>Khu/Dãy/Tòa</strong> và <strong>Địa điểm</strong> cho đúng khi tìm kiếm.</p>
+        </div>
+    </div>
+
+    <!-- ── FOOTER — đồng bộ danh-sach-bai-dang -- -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand-row">
+                    <div class="logo-box">L&amp;F</div>
+                    <b>DUE Lost &amp; Found</b>
+                </div>
+                <p style="line-height:1.6; font-size:0.85rem;">Hệ thống quản lý đồ thất lạc trong khuôn viên Trường Đại học Kinh tế - Đại học Đà Nẵng.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Liên kết</h4>
+                <ul class="footer-links">
+                    <li><a href="danh-sach-bai-dang.html">Danh sách đồ thất lạc</a></li>
+                    <li><a href="#">Bài đăng của tôi</a></li>
+                    <li><a href="#">Thông báo</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Thông tin</h4>
+                <ul class="footer-links">
+                    <li><span>Trường ĐH Kinh tế - ĐH Đà Nẵng</span></li>
+                    <li><span>Khoa Thống kê - Tin học</span></li>
+                    <li><span>Nhóm 49K211.04 - Lớp 49K21.1</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">2026 DUE Lost &amp; Found System. Đồ án môn học.</div>
+    </footer>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/timKiemBaiDangUser.js"></script>
+    <script src="../js/danhSachBaiDang.js"></script>
+    <script>
+        if (window.lucide) lucide.createIcons();
+
+        (function () {
+            function pad(n) { return String(n).padStart(2, '0'); }
+            function setUpdatedAtLabel() {
+                var el = document.getElementById('list-updated-at');
+                if (!el) return;
+                var d = new Date();
+                el.textContent =
+                    'Cập nhật lúc ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' hôm nay';
+            }
+            setUpdatedAtLabel();
+
+            function syncQuickTabsFromSelect() {
+                var sel = document.getElementById('filter-loai-bai');
+                var tabs = document.querySelectorAll('#quickFilterTabs .tab');
+                if (!sel || !tabs.length) return;
+                var v = sel.value || 'all';
+                tabs.forEach(function (t) {
+                    var on = t.getAttribute('data-tab') === v;
+                    t.classList.toggle('active', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+            }
+
+            var tabContainer = document.getElementById('quickFilterTabs');
+            if (tabContainer) {
+                tabContainer.querySelectorAll('.tab').forEach(function (tab) {
+                    tab.addEventListener('click', function () {
+                        var loaiBaiEl = document.getElementById('filter-loai-bai');
+                        if (loaiBaiEl) {
+                            loaiBaiEl.value = tab.getAttribute('data-tab') || 'all';
+                        }
+                        syncQuickTabsFromSelect();
+                        if (window.__baiDangTriggerSearch) {
+                            window.__baiDangTriggerSearch();
+                        }
+                    });
+                });
+            }
+
+            var loaiBaiSelect = document.getElementById('filter-loai-bai');
+            if (loaiBaiSelect) {
+                loaiBaiSelect.addEventListener('change', syncQuickTabsFromSelect);
+            }
+            syncQuickTabsFromSelect();
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', syncQuickTabsFromSelect);
+            }
+
+            /* Modal bản đồ trường */
+            var modal = document.getElementById('campusMapModal');
+            var btnOpen = document.getElementById('btnCampusMap');
+            var btnClose = document.getElementById('campusMapClose');
+            var backdrop = document.getElementById('campusMapBackdrop');
+            var lastFocus = null;
+
+            function openCampusMap() {
+                if (!modal) return;
+                lastFocus = document.activeElement;
+                modal.hidden = false;
+                requestAnimationFrame(function () {
+                    modal.classList.add('is-open');
+                    document.body.classList.add('campus-map-open');
+                });
+                if (btnClose) btnClose.focus();
+            }
+            function closeCampusMap() {
+                if (!modal) return;
+                modal.classList.remove('is-open');
+                document.body.classList.remove('campus-map-open');
+                setTimeout(function () {
+                    modal.hidden = true;
+                    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+                }, 200);
+            }
+
+            if (btnOpen) btnOpen.addEventListener('click', openCampusMap);
+            if (btnClose) btnClose.addEventListener('click', closeCampusMap);
+            if (backdrop) backdrop.addEventListener('click', closeCampusMap);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+                    e.preventDefault();
+                    closeCampusMap();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
+
